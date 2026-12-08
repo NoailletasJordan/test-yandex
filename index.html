@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Test compteur Yandex</title>
+<style>
+  body { font: 18px/1.5 system-ui, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 16px; }
+  button { font: inherit; padding: 12px 20px; margin: 8px 8px 8px 0; cursor: pointer; }
+  #log { margin-top: 24px; padding: 12px; background: #f4f4f4; white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 16px; }
+</style>
+<script>
+  // Counter id read from the page address: index.html?id=12345678
+  var COUNTER = Number(new URLSearchParams(location.search).get("id"));
+  // Same loader and settings as the attacker's payload (stage2-A / stage3-mac).
+  (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+  m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+  (window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");
+  ym(COUNTER, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true });
+</script>
+</head>
+<body>
+<h1>Test compteur Yandex</h1>
+<p>Page de test, sans aucune donnée réelle. Compteur : <strong id="counter"></strong></p>
+
+<button id="win">Simuler Windows (identifiant = fausse IP 203.0.113.45)</button>
+<button id="mac">Simuler Mac (identifiant aléatoire)</button>
+
+<div id="log"></div>
+
+<script>
+  document.getElementById("counter").textContent = COUNTER || "manquant : ajouter ?id=… à l'adresse";
+  function log(t) { document.getElementById("log").textContent += new Date().toLocaleTimeString() + "  " + t + "\n"; }
+  // Windows payload: the visitor's IP is the identifier, sent on click.
+  document.getElementById("win").onclick = function () {
+    ym(COUNTER, "reachGoal", "Click", { clientID: "203.0.113.45" });
+    log("Windows : objectif « Click » envoyé avec clientID = 203.0.113.45");
+  };
+  // Mac payload: a random identifier, sent on click and on copy.
+  document.getElementById("mac").onclick = function () {
+    var id = crypto.randomUUID();
+    ym(COUNTER, "reachGoal", "Click", { clientID: id });
+    ym(COUNTER, "reachGoal", "Copy", { clientID: id });
+    log("Mac : objectifs « Click » et « Copy » envoyés avec clientID = " + id);
+  };
+  log("Page chargée, compteur initialisé");
+</script>
+</body>
+</html>
